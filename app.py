@@ -9,7 +9,7 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# تهيئة قاعدة البيانات المحلية في الذاكرة (تثمثل Data & Infrastructure Layer)
+# تهيئة قاعدة البيانات المحلية في الذاكرة
 if "db_patients" not in st.session_state:
   st.session_state.db_patients = pd.DataFrame(
       columns=[
@@ -22,6 +22,7 @@ if "db_patients" not in st.session_state:
       ]
   )
 
+# تعريف الأقسام بمفاتيح إنجليزية متطابقة تماماً مع خيارات القائمة أدناه
 if "departments" not in st.session_state:
   st.session_state.departments = {
       "Clinic": {"queue_len": 4, "avg_time_min": 15, "status": "Active"},
@@ -30,7 +31,7 @@ if "departments" not in st.session_state:
       "Pharmacy": {"queue_len": 10, "avg_time_min": 5, "status": "Active"},
   }
 
-# الشريط الجانبي للتنقل بين بوابات النظام (Presentation Layer Views)
+# الشريط الجانبي للتنقل بين بوابات النظام
 st.sidebar.title("System Portals")
 portal_choice = st.sidebar.radio(
     "اختر البوابة التشغيلية:",
@@ -62,35 +63,21 @@ if portal_choice == "Operations Command Center":
   col1, col2, col3, col4 = st.columns(4)
   with col1:
     st.metric(
-        label="أقسام نشطة",
-        value="4 / 4",
-        delta="جميع النطاقات متصلة",
-        delta_color="off",
+        label="أقسام نشطة", value="4 / 4", delta="جميع النطاقات متصلة"
     )
   with col2:
     st.metric(
-        label="متوسط الانتظار العام",
-        value="18 دقيقة",
-        delta="-12% مقارنة بالأمس",
-        delta_color="off",
+        label="متوسط الانتظار العام", value="18 دقيقة", delta="-12% مقارنة بالأمس"
     )
   with col3:
     st.metric(
-        label="المرضى قيد الرحلة",
-        value=str(len(st.session_state.db_patients)),
-        delta="توجيه آلي مفعل",
-        delta_color="off",
+        label="المرضى قيد الرحلة", value=str(len(st.session_state.db_patients))
     )
   with col4:
-    st.metric(
-        label="كفاءة استغلال الموارد",
-        value="91%",
-        delta="استقرار تشغيلي",
-        delta_color="off",
-    )
+    st.metric(label="كفاءة استغلال الموارد", value="91%")
 
   st.divider()
-  st.subheader("الحالة التشغيلية لأقسام المستشفى (Queue & Capacity Management)")
+  st.subheader("الحالة التشغيلية لأقسام المستشفى")
 
   dept_df = pd.DataFrame(st.session_state.departments).T
   st.dataframe(dept_df, use_container_width=True)
@@ -109,7 +96,7 @@ elif portal_choice == "Clinician Dashboard":
   st.title("Clinician Dashboard")
   st.markdown(
       "اطلاع الطبيب على الملخص الطبي وتحديد مسار الزيارة (Core AI Routing"
-      " Engine Trigger)."
+      " Engine)."
   )
 
   col_doc1, col_doc2 = st.columns([1, 2])
@@ -128,8 +115,11 @@ elif portal_choice == "Clinician Dashboard":
 
   with col_doc2:
     st.subheader("توجيه خطة الزيارة والخدمات المطلوبة")
+    # تم توحيد الأسماء هنا لتطابق مفاتيح القاموس تماماً
     prescribed_services = st.multiselect(
-        "حدد المحطات المطلوبة للزيارة:", ["Laboratory", "X-Ray", "Pharmacy"], default=["Laboratory", "Pharmacy"]
+        "حدد المحطات المطلوبة للزيارة:",
+        ["Laboratory", "X-Ray", "Pharmacy"],
+        default=["Laboratory", "Pharmacy"],
     )
 
     if st.button("إرسال التوجيه الطبي وتفعيل المحرك الذكي"):
@@ -149,7 +139,7 @@ elif portal_choice == "Clinician Dashboard":
             for s in optimized_path
         )
 
-        # حفظ البيانات في السجل (Data Lake Simulation)
+        # حفظ البيانات في السجل
         new_record = pd.DataFrame(
             [{
                 "Patient_ID": patient_id_input,
